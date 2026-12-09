@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | AI Mock Interview Chatbot{% endblock %}
+
+{% block content %}
+<main class="home-main container d-flex align-items-center justify-content-center py-5">
+    <section class="home-content text-center">
+        <p class="eyebrow mb-3">INTERVIEW PRACTICE</p>
+        <h1 class="display-4 fw-semibold mb-3">AI Mock Interview Chatbot</h1>
+        {% if user.is_authenticated %}
+            <p class="lead mb-4">Welcome, {{ user.username }}</p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a class="btn btn-primary" href="{% url 'interview_setup' %}">Start Mock Interview</a>
+                <a class="btn btn-outline-primary" href="{% url 'dashboard' %}">Dashboard</a>
+                <a class="btn btn-outline-secondary" href="{% url 'profile' %}">My Profile</a>
+            </div>
+        {% else %}
+            <p class="lead mb-4">Practice interviews with an AI-powered interviewer.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a class="btn btn-primary" href="{% url 'login' %}">Login</a>
+                <a class="btn btn-outline-primary" href="{% url 'register' %}">Register</a>
+            </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

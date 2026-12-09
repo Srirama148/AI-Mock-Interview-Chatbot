@@ -1,0 +1,24 @@
+services:
+  execution-image:
+    image: local-code-runner-execution:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.execution
+    entrypoint: ["/bin/true"]
+    restart: "no"
+
+  runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      CODE_EXECUTION_SERVICE_TOKEN: ${CODE_EXECUTION_SERVICE_TOKEN:?Set CODE_EXECUTION_SERVICE_TOKEN in the project .env}
+      CODE_RUNNER_EXECUTION_IMAGE: local-code-runner-execution:latest
+    ports:
+      - "127.0.0.1:8765:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      execution-image:
+        condition: service_completed_successfully
+    restart: unless-stopped

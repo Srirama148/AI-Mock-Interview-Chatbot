@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Start Mock Interview | AI Mock Interview Chatbot{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="auth-panel mx-auto">
+        <p class="eyebrow mb-2">INTERVIEW PRACTICE</p>
+        <h1 class="h2 mb-4">Start Mock Interview</h1>
+
+        {% if coding_configured and assessment_mode != 'ASKED_ONLY' and not code_execution_available %}<div class="alert alert-info" role="status">The administrator configured a coding assessment, but isolated code execution is unavailable. This interview will contain asked questions only.</div>{% endif %}
+
+        <form method="post" action="{% url 'interview_setup' %}" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="mb-3">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block" role="alert">{{ error }}</div>{% endfor %}
+                </div>
+            {% endfor %}
+            <button class="btn btn-primary w-100 mt-2" type="submit">START INTERVIEW</button>
+        </form>
+    </div>
+</main>
+{% endblock %}

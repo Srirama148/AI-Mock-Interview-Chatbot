@@ -1,0 +1,24 @@
+{% extends 'adminpanel/base.html' %}
+{% block title %}Coding Assessments | Administration{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><p class="eyebrow mb-2">ASSESSMENT MANAGEMENT</p><h1 class="h2 mb-0">Coding Assessments</h1></div>
+    <a class="btn btn-primary" href="{% url 'adminpanel:coding_question_add' %}">Add coding question</a>
+</div>
+{% if not execution_available %}<div class="alert alert-warning" role="status">Code execution environment is not available. Candidate coding assessments remain disabled until an isolated execution sandbox is configured.</div>{% endif %}
+<section class="border rounded bg-white p-3 p-md-4 mb-4" aria-labelledby="config-title">
+    <h2 id="config-title" class="h5">Technical interview settings</h2>
+    <form method="post" class="row align-items-end g-3">{% csrf_token %}
+        <div class="col-md-4"><div class="form-check">{{ config_form.coding_enabled }}{{ config_form.coding_enabled.label_tag }}</div>{{ config_form.coding_enabled.errors }}</div>
+        <div class="col-md-5">{{ config_form.assessment_mode.label_tag }}{{ config_form.assessment_mode }}{{ config_form.assessment_mode.errors }}</div>
+        <div class="col-md-3">{{ config_form.duration_minutes.label_tag }}{{ config_form.duration_minutes }}{{ config_form.duration_minutes.errors }}</div>
+        <div class="col-12"><button class="btn btn-outline-primary" type="submit">Save settings</button></div>
+    </form>
+</section>
+<section aria-labelledby="coding-questions-title">
+    <h2 id="coding-questions-title" class="h5 mb-3">Question bank</h2>
+    {% if questions %}<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Title</th><th>Difficulty</th><th>Languages</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+    {% for question in questions %}<tr><td>{{ question.title }}</td><td>{{ question.get_difficulty_display }}</td><td>{{ question.allowed_languages|join:', ' }}</td><td>{{ question.is_active|yesno:'Active,Inactive' }}</td><td class="d-flex gap-2"><a class="btn btn-sm btn-outline-primary" href="{% url 'adminpanel:coding_question_edit' question_id=question.pk %}">Edit</a><form method="post" action="{% url 'adminpanel:toggle_coding_question_active' question_id=question.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">{{ question.is_active|yesno:'Deactivate,Activate' }}</button></form></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="text-secondary">No coding questions have been added.</p>{% endif %}
+</section>
+{% endblock %}

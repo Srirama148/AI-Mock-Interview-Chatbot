@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Member Login | AI Mock Interview Chatbot{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="login-stage">
+    <div class="login-wrap">
+        <div class="profile-emblem" aria-hidden="true">
+            <i class="fa-solid fa-user"></i>
+        </div>
+
+        <section class="login-card" aria-labelledby="login-title">
+            <p class="brand-name">AI Mock Interview Chatbot</p>
+            <h1 id="login-title">MEMBER LOGIN</h1>
+
+            <form method="POST" action="{% url 'login' %}" class="login-form">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+                {% if form.non_field_errors %}
+                    <div class="login-error" role="alert" aria-live="assertive">
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                        {{ form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                <div class="login-field {% if form.username.errors %}has-error{% endif %}">
+                    <label class="visually-hidden" for="id_username">Username or email</label>
+                    <span class="field-icon" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <span class="field-error" id="username-error">{{ form.username.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="login-field password-field {% if form.password.errors %}has-error{% endif %}">
+                    <label class="visually-hidden" for="id_password">Password</label>
+                    <span class="field-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+                    {{ form.password }}
+                    <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                        <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                    </button>
+                    {% if form.password.errors %}
+                        <span class="field-error" id="password-error">{{ form.password.errors.0 }}</span>
+                    {% endif %}
+                </div>
+
+                <button class="login-button" type="submit">Login</button>
+
+                <div class="login-options">
+                    <label class="remember-option" for="remember-me">
+                        <input id="remember-me" name="remember_me" type="checkbox" value="1">
+                        <span>Remember me?</span>
+                    </label>
+                    <a class="forgot-link" href="{% url 'forgot_password' %}">Forgot Password</a>
+                </div>
+            </form>
+        </section>
+
+        <p class="register-prompt">
+            <span>Don't have an account?</span>
+            <a class="register-button" href="{% url 'register' %}">REGISTER HERE</a>
+        </p>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/login.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | AI Mock Interview Chatbot{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="eyebrow mb-2">YOUR PRACTICE</p>
+            <h1 class="h2 mb-0">Dashboard</h1>
+        </div>
+        <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{% url 'interview_history' %}">View History</a>{% if attempt_count < attempt_limit %}<a class="btn btn-primary" href="{% url 'interview_setup' %}">Start New Interview</a>{% else %}<button class="btn btn-primary" type="button" disabled>Attempts used</button>{% endif %}</div>
+    </div>
+
+    <section class="border rounded bg-white p-3 mb-4" aria-label="Interview attempt eligibility">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <p class="mb-0"><strong>Interview Attempts:</strong> {{ attempt_count }} / {{ attempt_limit }}</p>
+            <p class="mb-0"><strong>Account status:</strong> {% if account_locked %}Temporarily Locked{% elif attempt_count >= attempt_limit %}Attempt limit reached{% else %}Eligible{% endif %}</p>
+            {% if account_locked and unlock_at %}<p class="mb-0"><strong>Unlocks:</strong> {{ unlock_at|date:'M j, Y H:i' }} server time</p>{% endif %}
+        </div>
+    </section>
+
+    <section class="row g-3 mb-5" aria-label="Interview statistics">
+        <div class="col-6 col-lg-2"><div class="border rounded bg-white p-3 h-100"><div class="text-secondary small">Total interviews</div><div class="h3 mb-0">{{ total_interviews }}</div></div></div>
+        <div class="col-6 col-lg-2"><div class="border rounded bg-white p-3 h-100"><div class="text-secondary small">Completed</div><div class="h3 mb-0">{{ completed_interviews_count }}</div></div></div>
+        <div class="col-6 col-lg-2"><div class="border rounded bg-white p-3 h-100"><div class="text-secondary small">In progress</div><div class="h3 mb-0">{{ in_progress_interviews_count }}</div></div></div>
+        <div class="col-6 col-lg-2"><div class="border rounded bg-white p-3 h-100"><div class="text-secondary small">Average score</div><div class="h3 mb-0">{% if average_score != None %}{{ average_score|floatformat:1 }}/10{% else %}Not available{% endif %}</div></div></div>
+        <div class="col-6 col-lg-2"><div class="border rounded bg-white p-3 h-100"><div class="text-secondary small">Best score</div><div class="h3 mb-0">{% if best_score != None %}{{ best_score|floatformat:1 }}/10{% else %}Not available{% endif %}</div></div></div>
+        <div class="col-6 col-lg-2"><div class="border rounded bg-white p-3 h-100"><div class="text-secondary small">Latest score</div><div class="h3 mb-0">{% if latest_score != None %}{{ latest_score|floatformat:1 }}/10{% else %}Not available{% endif %}</div></div></div>
+    </section>
+
+    {% if interviews %}
+        {% with latest_interview=interviews.0 %}
+            <section class="border rounded bg-white p-3 p-md-4 mb-5" aria-labelledby="latest-interview-title">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div><h2 id="latest-interview-title" class="h5 mb-1">Latest interview</h2><p class="mb-0">{{ latest_interview.get_job_role_display }} · {{ latest_interview.get_domain_display }} · {{ latest_interview.created_at|date:'M j, Y' }}</p></div>
+                    {% if latest_interview.status == 'COMPLETED' %}<a class="btn btn-outline-primary" href="{% url 'interview_result' interview_id=latest_interview.pk %}">View result</a>{% else %}<a class="btn btn-primary" href="{% url 'interview_detail' interview_id=latest_interview.pk %}">Continue interview</a>{% endif %}
+                </div>
+            </section>
+        {% endwith %}
+    {% endif %}
+
+    <section class="row g-4 mb-5" aria-label="Performance charts">
+        <div class="col-lg-7">
+            <div class="border rounded bg-white p-3 p-md-4 h-100">
+                <h2 class="h5 mb-3">Interview performance</h2>
+                {% if performance_chart_data %}<div style="height: 280px"><canvas id="performance-chart" aria-label="Completed interview scores over time" role="img"></canvas></div>
+                {% else %}<p class="text-secondary mb-0">Scores will appear here after you complete an interview.</p>{% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="border rounded bg-white p-3 p-md-4 h-100">
+                <h2 class="h5 mb-3">Category averages</h2>
+                {% if has_category_scores %}<div style="height: 280px"><canvas id="category-chart" aria-label="Average interview category scores" role="img"></canvas></div>
+                {% else %}<p class="text-secondary mb-0">Category scores will appear after an answer has been evaluated.</p>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    {{ performance_chart_data|json_script:'performance-chart-data' }}
+    {{ category_chart_data|json_script:'category-chart-data' }}
+
+    <section aria-labelledby="my-interviews-title">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 id="my-interviews-title" class="h4 mb-0">My Interviews</h2>
+            <a href="{% url 'interview_history' %}">View all history</a>
+        </div>
+        {% if interviews %}
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Job Role</th>
+                            <th scope="col">Domain</th>
+                            <th scope="col">Difficulty</th>
+                            <th scope="col">Interview Type</th>
+                            <th scope="col">Questions</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Score</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for interview in interviews %}
+                            <tr>
+                                <td>{{ interview.created_at|date:'M j, Y' }}</td>
+                                <td>{{ interview.get_job_role_display }}</td>
+                                <td>{{ interview.get_domain_display }}</td>
+                                <td>{{ interview.get_difficulty_display }}</td>
+                                <td>{{ interview.get_interview_type_display }}</td>
+                                <td>{{ interview.number_of_questions }}</td>
+                                <td>{{ interview.get_status_display }}</td>
+                                <td>{% if interview.result_score != None %}{{ interview.result_score|floatformat:1 }}/10{% else %}Not available{% endif %}</td>
+                                <td>{% if interview.status == 'COMPLETED' %}<a href="{% url 'interview_result' interview_id=interview.pk %}">View result</a>{% else %}<a href="{% url 'interview_detail' interview_id=interview.pk %}">Continue</a>{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-secondary">You have not completed any interviews yet.</p>
+            <a class="btn btn-outline-primary" href="{% url 'interview_setup' %}">Start your first interview</a>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/interview_charts.js' %}" defer></script>
+{% endblock %}

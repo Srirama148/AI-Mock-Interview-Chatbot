@@ -1,0 +1,12 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Interviews | Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading"><div><p class="eyebrow mb-2">CANDIDATE ACTIVITY</p><h1 class="h2 mb-0">Interviews</h1></div></div>
+<form method="get" class="admin-filter mb-3"><label class="visually-hidden" for="interview-search">Search interviews</label><input class="form-control" id="interview-search" name="q" value="{{ search_query }}" placeholder="Search candidate, role, or domain"><select class="form-select" name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">Filter</button></form>
+<div class="table-responsive admin-table-wrap"><table class="table table-hover align-middle mb-0"><thead><tr><th>ID</th><th>Candidate</th><th>Attempt / Cycle</th><th>Job role</th><th>Type</th><th>Status</th><th>Asked score</th><th>Coding score</th><th>Overall / Result</th><th>Timer</th><th>Lock</th><th>Created</th><th></th></tr></thead><tbody>
+{% for interview in page_obj %}<tr><td>{{ interview.pk }}</td><td>{{ interview.user.username }}</td><td>{{ interview.attempt_number }} / {{ interview.attempt_cycle_id|truncatechars:12 }}</td><td>{{ interview.get_job_role_display }}</td><td>{{ interview.get_interview_type_display }}</td><td>{{ interview.get_status_display }}</td><td>{% if interview.asked_question_score != None %}{{ interview.asked_question_score|floatformat:2 }}/10{% else %}-{% endif %}</td><td>{% if interview.coding_assessment_score != None %}{{ interview.coding_assessment_score|floatformat:2 }}%{% else %}-{% endif %}</td><td>{% if interview.overall_score != None %}{{ interview.overall_score|floatformat:2 }}% · {{ interview.get_result_status_display }}{% else %}-{% endif %}</td><td>{{ interview.started_at|date:'M j H:i'|default:'-' }} – {{ interview.ends_at|date:'H:i'|default:'-' }}</td><td>{% if interview.user.profile.unlock_at %}{{ interview.user.profile.unlock_at|date:'M j H:i' }}{% else %}-{% endif %}</td><td>{{ interview.created_at|date:'M j, Y' }}</td><td><a href="{% url 'adminpanel:interview_detail' interview_id=interview.pk %}">View</a></td></tr>{% empty %}<tr><td colspan="13" class="text-secondary py-4">No matching interviews.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include 'adminpanel/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'adminpanel/base.html' %}
+{% block title %}Coding Question | Administration{% endblock %}
+{% block content %}
+<p class="eyebrow mb-2">ASSESSMENT MANAGEMENT</p><h1 class="h2 mb-4">{% if question %}Edit coding question{% else %}Add coding question{% endif %}</h1>
+<form method="post" class="border rounded bg-white p-3 p-md-4">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="mb-3">{{ field.label_tag }}{{ field }}{% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    <p class="small text-secondary">Test cases are JSON objects with input, output, and visible fields. Include at least four cases. Hidden cases must use "visible": false.</p>
+    <button class="btn btn-primary" type="submit">Save coding question</button> <a class="btn btn-outline-secondary" href="{% url 'adminpanel:coding_questions' %}">Cancel</a>
+</form>
+{% endblock %}

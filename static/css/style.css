@@ -1,0 +1,170 @@
+:root {
+    color-scheme: light;
+    --page-background: #f4f7f3;
+    --ink: #20312c;
+    --muted-ink: #53655d;
+    --accent: #24745a;
+}
+
+body {
+    background: var(--page-background);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+}
+
+.navbar-brand {
+    color: var(--ink);
+    white-space: normal;
+}
+
+.navbar .nav-link {
+    color: var(--muted-ink);
+    padding: 0;
+}
+
+.navbar button.nav-link {
+    border: 0;
+    background: transparent;
+}
+
+.home-main {
+    min-height: calc(100vh - 74px);
+}
+
+.home-content {
+    max-width: 48rem;
+}
+
+.auth-panel {
+    max-width: 34rem;
+    padding: 2rem;
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.auth-panel label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+}
+
+.profile-details dt {
+    color: var(--muted-ink);
+    font-size: 0.875rem;
+}
+
+.profile-details dd {
+    margin-bottom: 1rem;
+}
+
+.errorlist {
+    margin: 0.35rem 0 0;
+    padding-left: 1.25rem;
+    color: #b02a37;
+    font-size: 0.9rem;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-family: Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.home-content .lead {
+    color: var(--muted-ink);
+    font-family: Arial, sans-serif;
+}
+
+.interview-overview,
+.interview-instructions,
+.chat-message,
+.evaluation-panel {
+    border: 1px solid #dce5df;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.interview-overview,
+.interview-instructions {
+    padding: 1rem 1.25rem;
+}
+
+.interview-overview dt {
+    color: var(--muted-ink);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.interview-overview dd {
+    margin-bottom: 0;
+    font-weight: 600;
+}
+
+.interview-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 58rem;
+    margin-inline: auto;
+}
+
+.chat-turn {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    scroll-margin-top: 1rem;
+}
+
+.chat-message {
+    width: min(92%, 48rem);
+    padding: 1rem 1.15rem;
+    overflow-wrap: anywhere;
+}
+
+.interviewer-message {
+    align-self: flex-start;
+    border-left: 4px solid var(--accent);
+}
+
+.candidate-message {
+    align-self: flex-end;
+    border-color: #d9e5eb;
+    background: #f0f5f7;
+}
+
+.chat-speaker {
+    margin-bottom: 0.45rem;
+    color: var(--muted-ink);
+    font-family: Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.evaluation-panel {
+    padding: 1.25rem;
+}
+
+.interview-answer-input {
+    min-height: 12rem;
+    resize: vertical;
+}
+
+.interview-page :focus-visible {
+    outline: 3px solid #cf6849;
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .chat-message {
+        width: 100%;
+    }
+
+    .interview-overview,
+    .interview-instructions,
+    .evaluation-panel {
+        padding: 0.9rem;
+    }
+}

@@ -1,0 +1,58 @@
+.register-page .register-stage {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+.register-wrap {
+    width: min(100%, 34rem);
+}
+
+.register-card {
+    padding-top: 3rem;
+    padding-bottom: 1.65rem;
+}
+
+.register-card h1 {
+    margin-bottom: 1.3rem;
+}
+
+.register-form {
+    gap: 0.72rem;
+}
+
+.register-field-group {
+    display: grid;
+    gap: 0.28rem;
+}
+
+.register-field-group .login-field {
+    min-height: 3.4rem;
+}
+
+.register-field-group .login-field input.form-control {
+    min-height: 3.3rem;
+}
+
+.register-field-group .password-toggle {
+    height: 3.3rem;
+}
+
+.register-field-group > .field-error {
+    position: static;
+    display: block;
+    padding-left: 0.35rem;
+}
+
+.register-card .login-button {
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 575.98px) {
+    .register-page .register-stage {
+        padding: 1.5rem 1rem;
+    }
+
+    .register-card {
+        padding: 2.8rem 1.2rem 1.35rem;
+    }
+}

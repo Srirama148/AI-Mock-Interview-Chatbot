@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Coding Assessment | AI Mock Interview{% endblock %}
+
+{% block content %}
+<main class="container py-4 py-lg-5 interview-page coding-assessment-page"
+      data-interview-in-progress="{{ interview.status }}"
+      data-remaining-seconds="{{ remaining_seconds|default_if_none:'' }}"
+      data-execution-available="{{ available_languages|yesno:'true,false' }}"
+      data-run-url="{% url 'coding_run' interview_id=interview.pk %}"
+      data-submit-url="{% url 'coding_submit' interview_id=interview.pk %}">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <p class="eyebrow mb-2">INTERVIEW {{ interview.pk }} · PART 2</p>
+            <h1 class="h2 mb-1">Coding Assessment</h1>
+            <p class="text-secondary mb-0">{{ interview.get_job_role_display }} · {{ interview.get_difficulty_display }}</p>
+        </div>
+        {% if interview.ends_at %}<div class="text-end"><span class="small text-secondary d-block">Time remaining</span><strong class="fs-4" data-interview-countdown>--:--</strong></div>{% endif %}
+    </div>
+
+    {% if not available_languages %}
+        <div class="alert alert-warning" role="status">Code execution service unavailable. Your assessment is visible, but code cannot run or be submitted until the isolated runner is available. No coding score will be recorded.</div>
+    {% endif %}
+
+    {% if coding_question %}
+        <form class="d-none" aria-hidden="true">{% csrf_token %}</form>
+        <div class="row g-4 align-items-start">
+            <section class="col-12 col-lg-6" aria-labelledby="problem-title">
+                <p class="eyebrow mb-2">PROBLEM</p>
+                <h2 class="h4" id="problem-title">{{ coding_question.title }}</h2>
+                <div class="mb-4" style="white-space: pre-wrap">{{ coding_question.problem_statement }}</div>
+                {% if coding_question.explanation %}<h3 class="h6">Theory / Explanation</h3><div class="mb-4" style="white-space: pre-wrap">{{ coding_question.explanation }}</div>{% endif %}
+                <h3 class="h6">Input Format</h3><div class="mb-3" style="white-space: pre-wrap">{{ coding_question.input_format }}</div>
+                <h3 class="h6">Output Format</h3><div class="mb-3" style="white-space: pre-wrap">{{ coding_question.output_format }}</div>
+                {% if coding_question.constraints %}<h3 class="h6">Constraints</h3><div class="mb-3" style="white-space: pre-wrap">{{ coding_question.constraints }}</div>{% endif %}
+                <h3 class="h6">Example Input</h3><pre class="bg-light border rounded p-3"><code>{{ coding_question.sample_input }}</code></pre>
+                <h3 class="h6">Example Output</h3><pre class="bg-light border rounded p-3"><code>{{ coding_question.sample_output }}</code></pre>
+                <h3 class="h6 mt-4">Visible Test Cases</h3>
+                {% for case in visible_test_cases %}
+                    <article class="border-top py-3">
+                        <h4 class="h6">Test Case {{ case.number }}</h4>
+                        <p class="small fw-semibold mb-1">Input</p><pre class="bg-light border rounded p-2"><code>{{ case.input }}</code></pre>
+                        <p class="small fw-semibold mb-1">Expected Output</p><pre class="bg-light border rounded p-2 mb-0"><code>{{ case.output }}</code></pre>
+                    </article>
+                {% empty %}<p class="text-secondary">No visible test case details are available.</p>{% endfor %}
+            </section>
+
+            <section class="col-12 col-lg-6" aria-labelledby="editor-title">
+                <div class="border rounded bg-white p-3 p-md-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="h5 mb-0" id="editor-title">Your Solution</h2>
+                        <label class="small fw-semibold" for="coding-language">Programming Language</label>
+                    </div>
+                    <select class="form-select mb-3" id="coding-language" {% if not available_languages %}disabled{% endif %}>
+                        {% for language in available_languages %}<option value="{{ language }}">{{ language }}</option>{% empty %}<option value="">No secure languages available</option>{% endfor %}
+                    </select>
+                    <label class="form-label visually-hidden" for="coding-source">Code editor</label>
+                    <textarea class="form-control font-monospace mb-3" id="coding-source" rows="18" maxlength="100000" spellcheck="false" placeholder="Write your solution here..." aria-describedby="coding-editor-help"></textarea>
+                    <p class="small text-secondary" id="coding-editor-help">Compile / Run checks your code and test cases. It does not submit your final solution.</p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button class="btn btn-outline-primary" type="button" data-coding-run {% if not available_languages %}disabled{% endif %}>Compile / Run</button>
+                        <button class="btn btn-primary" type="button" data-coding-submit {% if not available_languages %}disabled{% endif %}>Submit Code</button>
+                        <button class="btn btn-outline-secondary" type="button" data-coding-clear>Clear</button>
+                    </div>
+                    <p class="small text-secondary" data-coding-status role="status" aria-live="polite"></p>
+
+                    <section class="border-top pt-3 mt-3" aria-labelledby="execution-output-title">
+                        <h3 class="h6" id="execution-output-title">Output</h3><pre class="bg-light border rounded p-3 mb-3" data-coding-output>No output yet.</pre>
+                        <div class="alert alert-danger py-2" data-coding-error hidden role="alert"></div>
+                        <h3 class="h6">Test Case Results</h3>
+                        <p class="mb-1" data-coding-test-summary>No test results yet.</p>
+                        <ul class="list-unstyled mb-0" data-coding-test-results></ul>
+                        <p class="small mt-2 mb-0" data-coding-score></p>
+                    </section>
+                </div>
+            </section>
+        </div>
+    {% else %}
+        <div class="alert alert-warning" role="status">No active coding question is assigned to this interview. Contact an administrator.</div>
+    {% endif %}
+
+    <nav class="mt-4" aria-label="Interview navigation"><a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Save and exit to dashboard</a></nav>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/interview_experience.js' %}" defer></script>
+<script src="{% static 'js/coding_assessment.js' %}" defer></script>
+{% endblock %}

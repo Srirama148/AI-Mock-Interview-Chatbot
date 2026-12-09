@@ -1,0 +1,17 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Users | Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading"><div><p class="eyebrow mb-2">ACCOUNTS</p><h1 class="h2 mb-0">Users</h1></div></div>
+<form method="get" class="admin-filter mb-3"><label class="visually-hidden" for="user-search">Search users</label><input class="form-control" id="user-search" name="q" value="{{ search_query }}" placeholder="Search username, name, or email"><button class="btn btn-primary" type="submit">Search</button></form>
+<div class="table-responsive admin-table-wrap"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Username</th><th>Full name</th><th>Email</th><th>Date joined</th><th>Status</th><th>Attempts</th><th>Unlock at</th><th>Interviews</th><th>Completed</th><th></th></tr></thead>
+    <tbody>{% for managed_user in page_obj %}<tr>
+        <td>{{ managed_user.pk }}</td><td>{{ managed_user.username }}</td><td>{{ managed_user.get_full_name|default:'-' }}</td><td>{{ managed_user.email|default:'-' }}</td><td>{{ managed_user.date_joined|date:'M j, Y' }}</td>
+        <td>{% if managed_user.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+        <td>{{ managed_user.profile.attempt_count|default:'0' }} / 3</td><td>{{ managed_user.profile.unlock_at|date:'M j, H:i'|default:'-' }}</td><td>{{ managed_user.interview_count }}</td><td>{{ managed_user.completed_interview_count }}</td><td><a href="{% url 'adminpanel:user_detail' user_id=managed_user.pk %}">View</a></td>
+    </tr>{% empty %}<tr><td colspan="10" class="text-secondary py-4">No matching users.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include 'adminpanel/pagination.html' %}
+{% endblock %}

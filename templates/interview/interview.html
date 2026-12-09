@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Mock Interview | AI Mock Interview Chatbot{% endblock %}
+
+{% block content %}
+<main class="container py-4 py-lg-5 interview-page" data-interview-in-progress="{{ interview.status }}" data-remaining-seconds="{{ remaining_seconds|default_if_none:'' }}">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <p class="eyebrow mb-2">INTERVIEW {{ interview.pk }}</p>
+            <h1 class="h2 mb-1">AI Mock Interview</h1>
+            <p class="text-secondary mb-0">Candidate: <strong>{{ request.user.get_full_name|default:request.user.username }}</strong> · Attempt {{ interview.attempt_number|default:'1' }} of 3</p>
+        </div>
+        {% if interview.ends_at %}<div class="text-end"><span class="small text-secondary d-block">Time remaining</span><strong class="fs-4" data-interview-countdown aria-live="polite">--:--</strong></div>{% endif %}
+    </div>
+
+    <section class="interview-overview mb-4" aria-label="Interview details and progress">
+        <dl class="row g-2 mb-3">
+            <div class="col-6 col-lg-2"><dt>Job role</dt><dd>{{ interview.get_job_role_display }}</dd></div>
+            <div class="col-6 col-lg-2"><dt>Domain</dt><dd>{{ interview.get_domain_display }}</dd></div>
+            <div class="col-6 col-lg-2"><dt>Difficulty</dt><dd>{{ interview.get_difficulty_display }}</dd></div>
+            <div class="col-6 col-lg-2"><dt>Interview type</dt><dd>{{ interview.get_interview_type_display }}</dd></div>
+            <div class="col-6 col-lg-2"><dt>Interview mode</dt><dd>{{ interview.get_assessment_mode_display }}</dd></div>
+            <div class="col-6 col-lg-2"><dt>Time limit</dt><dd>{{ interview.time_limit_minutes }} minutes</dd></div>
+            <div class="col-6 col-lg-2"><dt>Status</dt><dd>{{ interview.get_status_display }}</dd></div>
+        </dl>
+        <div class="d-flex justify-content-between gap-2 small mb-2">
+            <span><strong>{{ completed_questions }} / {{ total_questions }}</strong> answers saved</span>
+            <span>{{ remaining_questions }} unanswered</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Interview progress" aria-valuenow="{{ progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ progress_percent }}%">{{ progress_percent }}%</div>
+        </div>
+    </section>
+
+    {% if total_questions and completed_questions == 0 %}
+        <aside class="interview-instructions mb-4" aria-labelledby="instructions-title">
+            <h2 id="instructions-title" class="h6">Interview Instructions</h2>
+            <ul class="mb-0"><li>Answer clearly and honestly.</li><li>Explain your reasoning where appropriate.</li><li>Take your time to consider each question.</li><li>Your answers are evaluated by the AI system.</li><li>Complete all questions to receive a final score.</li></ul>
+        </aside>
+    {% endif %}
+
+    {% if interview.ends_at %}<p class="small text-secondary" data-time-expired-message hidden>Time is up. Your interview is being automatically submitted.</p>{% endif %}
+    {% if interview.ends_at %}<p class="alert alert-warning py-2" data-time-warning hidden role="status">Five minutes remain in this interview.</p>{% endif %}
+
+    {% if conversation or current_assignment %}
+        <section class="interview-chat" aria-label="Interview conversation" id="interview-chat">
+            {% for item in conversation %}
+                <article class="chat-turn">
+                    <div class="chat-message interviewer-message"><p class="chat-speaker">AI Interviewer</p><p class="mb-0">{{ item.assignment.question.question_text }}</p></div>
+                    {% if item.answer %}
+                        <div class="chat-message candidate-message"><p class="chat-speaker">You</p><p class="mb-0" style="white-space: pre-wrap">{{ item.answer.answer_text }}</p></div>
+                        {% if item.answer.evaluation %}<p class="small text-secondary text-end me-2">Answer evaluated · {{ item.answer.evaluation.overall_score|floatformat:1 }}/10</p>{% endif %}
+                    {% endif %}
+                </article>
+            {% endfor %}
+
+            {% if current_assignment %}
+                <article class="chat-turn latest-chat-turn" id="latest-chat-turn">
+                    <div class="chat-message interviewer-message">
+                        <p class="chat-speaker">AI Interviewer <span class="text-secondary">· Question {{ question_number }} of {{ total_questions }}</span></p>
+                        <h2 id="current-question-title" class="h5 mb-0">{{ current_assignment.question.question_text }}</h2>
+                    </div>
+                    {% if answer %}
+                        <div class="chat-message candidate-message"><p class="chat-speaker">You</p><p class="mb-0" style="white-space: pre-wrap">{{ answer.answer_text }}</p></div>
+                    {% endif %}
+
+                    {% if evaluation %}
+                        <section class="evaluation-panel" aria-labelledby="evaluation-title">
+                            <h3 id="evaluation-title" class="h5 mb-3">AI Evaluation</h3>
+                            <dl class="row">
+                                <dt class="col-sm-6">Relevance</dt><dd class="col-sm-6">{{ evaluation.relevance_score|floatformat:1 }}/10</dd>
+                                <dt class="col-sm-6">Clarity</dt><dd class="col-sm-6">{{ evaluation.clarity_score|floatformat:1 }}/10</dd>
+                                <dt class="col-sm-6">Completeness</dt><dd class="col-sm-6">{{ evaluation.completeness_score|floatformat:1 }}/10</dd>
+                                <dt class="col-sm-6">Communication</dt><dd class="col-sm-6">{{ evaluation.communication_score|floatformat:1 }}/10</dd>
+                                <dt class="col-sm-6 fw-semibold">Overall</dt><dd class="col-sm-6 fw-semibold">{{ evaluation.overall_score|floatformat:1 }}/10</dd>
+                            </dl>
+                            <div class="row g-3">
+                                <div class="col-md-4"><h4 class="h6">Strengths</h4>{% if evaluation.strengths %}<ul>{% for item in evaluation.strengths %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None identified.</p>{% endif %}</div>
+                                <div class="col-md-4"><h4 class="h6">Areas to improve</h4>{% if evaluation.weaknesses %}<ul>{% for item in evaluation.weaknesses %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None identified.</p>{% endif %}</div>
+                                <div class="col-md-4"><h4 class="h6">Suggestions</h4>{% if evaluation.suggestions %}<ul>{% for item in evaluation.suggestions %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">No additional suggestions.</p>{% endif %}</div>
+                            </div>
+                            <h4 class="h6 mt-3">Improved answer</h4><p class="mb-0" style="white-space: pre-wrap">{{ evaluation.improved_answer }}</p>
+                        </section>
+                    {% elif answer %}
+                        <div class="alert alert-warning" role="status">Your answer was saved, but AI evaluation is temporarily unavailable. Please retry evaluation. Your answer is preserved.</div>
+                        <form method="post" action="{% url 'submit_answer_placeholder' interview_id=interview.pk %}" data-interview-submit>
+                            {% csrf_token %}<input type="hidden" name="question_number" value="{{ question_number }}"><input type="hidden" name="action" value="retry_evaluation">
+                            <button class="btn btn-outline-primary" type="submit"><span class="submit-label">Retry evaluation</span><span class="submit-loading d-none"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Evaluating answer...</span></button>
+                        </form>
+                    {% elif answer_form %}
+                        <form method="post" action="{% url 'submit_answer_placeholder' interview_id=interview.pk %}" data-interview-submit novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="question_number" value="{{ question_number }}">
+                            <label class="form-label fw-semibold" for="id_answer">Your answer</label>
+                            <p class="small text-secondary" id="answer-help">Share a clear response. Your answer will be saved before evaluation.</p>
+                            {{ answer_form.answer }}
+                            <div class="text-danger small mb-2" id="answer-error" role="alert" aria-live="polite">{% for error in answer_form.answer.errors %}{{ error }}{% endfor %}</div>
+                            <div class="d-flex flex-wrap align-items-center gap-3">
+                                <button class="btn btn-primary" type="submit"><span class="submit-label">Submit answer</span><span class="submit-loading d-none"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Evaluating answer...</span></button>
+                                <span class="small text-secondary" data-submit-status aria-live="polite"></span>
+                            </div>
+                        </form>
+                    {% endif %}
+                </article>
+            {% endif %}
+        </section>
+    {% else %}
+        <div class="alert alert-warning" role="status">
+            <h2 class="h5">No interview questions are currently available.</h2>
+            <p class="mb-0">Please return to the dashboard or try starting another interview later.</p>
+        </div>
+    {% endif %}
+
+    <nav class="d-flex justify-content-between align-items-center gap-3 mt-4" aria-label="Interview navigation">
+        {% if question_number > 1 %}<a class="btn btn-outline-secondary" href="{% url 'interview_detail' interview_id=interview.pk %}?question={{ question_number|add:'-1' }}">Previous question</a>{% else %}<span></span>{% endif %}
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Save and exit to dashboard</a>
+    </nav>
+</main>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/interview_experience.js' %}" defer></script>{% endblock %}

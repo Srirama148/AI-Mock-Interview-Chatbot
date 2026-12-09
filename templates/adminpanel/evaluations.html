@@ -1,0 +1,12 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Evaluations | Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading"><div><p class="eyebrow mb-2">AI FEEDBACK</p><h1 class="h2 mb-0">Evaluations</h1></div></div>
+<form method="get" class="admin-filter mb-3"><label class="visually-hidden" for="evaluation-search">Search evaluations</label><input class="form-control" id="evaluation-search" name="q" value="{{ search_query }}" placeholder="Search candidate, role, or question"><button class="btn btn-primary" type="submit">Search</button></form>
+<div class="table-responsive admin-table-wrap"><table class="table table-hover align-middle mb-0"><thead><tr><th>Candidate</th><th>Interview</th><th>Question</th><th>Relevance</th><th>Clarity</th><th>Completeness</th><th>Communication</th><th>Overall</th><th>Created</th><th></th></tr></thead><tbody>
+{% for evaluation in page_obj %}<tr><td>{{ evaluation.answer.user.username }}</td><td><a href="{% url 'adminpanel:interview_detail' interview_id=evaluation.answer.interview_question.interview_id %}">#{{ evaluation.answer.interview_question.interview_id }}</a></td><td class="admin-question-text">{{ evaluation.answer.interview_question.question.question_text }}</td><td>{{ evaluation.relevance_score|floatformat:1 }}</td><td>{{ evaluation.clarity_score|floatformat:1 }}</td><td>{{ evaluation.completeness_score|floatformat:1 }}</td><td>{{ evaluation.communication_score|floatformat:1 }}</td><td>{{ evaluation.overall_score|floatformat:1 }}</td><td>{{ evaluation.created_at|date:'M j, Y' }}</td><td><a href="{% url 'adminpanel:evaluation_detail' evaluation_id=evaluation.pk %}">View</a></td></tr>{% empty %}<tr><td colspan="10" class="text-secondary py-4">No evaluations found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include 'adminpanel/pagination.html' %}
+{% endblock %}

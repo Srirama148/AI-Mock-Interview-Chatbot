@@ -1,0 +1,14 @@
+{% extends 'adminpanel/base.html' %}
+{% load static %}
+
+{% block title %}Analytics | Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading"><div><p class="eyebrow mb-2">PLATFORM DATA</p><h1 class="h2 mb-0">Analytics</h1></div></div>
+<section class="row g-3 mb-4" aria-label="Interview analytics statistics"><div class="col-6 col-xl-4"><div class="admin-stat"><span>Total interviews</span><strong>{{ interview_counts.total }}</strong></div></div><div class="col-6 col-xl-4"><div class="admin-stat"><span>Completed</span><strong>{{ interview_counts.completed }}</strong></div></div><div class="col-6 col-xl-4"><div class="admin-stat"><span>In progress</span><strong>{{ interview_counts.in_progress }}</strong></div></div>
+{% for label,value in score_averages.items %}<div class="col-6 col-xl-4"><div class="admin-stat"><span>Average {{ label|title }} score</span><strong>{% if value != None %}{{ value|floatformat:1 }} / 10{% else %}Not available{% endif %}</strong></div></div>{% endfor %}</section>
+{{ status_data|json_script:'analytics-status-data' }}{{ role_data|json_script:'analytics-role-data' }}{{ difficulty_data|json_script:'analytics-difficulty-data' }}{{ activity_data|json_script:'analytics-activity-data' }}{{ category_score_data|json_script:'analytics-category-score-data' }}
+<section class="row g-3" aria-label="Interview charts"><div class="col-md-6"><div class="admin-chart-panel"><h2 class="h6">Interviews by status</h2><div class="admin-chart"><canvas id="interviews-status-chart" role="img" aria-label="Interviews by status"></canvas></div></div></div><div class="col-md-6"><div class="admin-chart-panel"><h2 class="h6">Interviews by job role</h2><div class="admin-chart"><canvas id="interviews-role-chart" role="img" aria-label="Interviews by job role"></canvas></div></div></div><div class="col-md-6"><div class="admin-chart-panel"><h2 class="h6">Interviews by difficulty</h2><div class="admin-chart"><canvas id="interviews-difficulty-chart" role="img" aria-label="Interviews by difficulty"></canvas></div></div></div><div class="col-md-6"><div class="admin-chart-panel"><h2 class="h6">Average score by category</h2><div class="admin-chart"><canvas id="category-score-chart" role="img" aria-label="Average score by category"></canvas></div></div></div><div class="col-12"><div class="admin-chart-panel"><h2 class="h6">Interview activity over time</h2><div class="admin-chart admin-chart-wide"><canvas id="interview-activity-chart" role="img" aria-label="Interview activity over time"></canvas></div></div></div></section>
+{% endblock %}
+
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script src="{% static 'js/adminpanel_charts.js' %}" defer></script>{% endblock %}

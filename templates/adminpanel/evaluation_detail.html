@@ -1,0 +1,11 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Evaluation {{ evaluation.pk }} | Admin{% endblock %}
+
+{% block content %}
+<p class="eyebrow mb-2">EVALUATION {{ evaluation.pk }}</p><h1 class="h2 mb-4">Evaluation details</h1>
+<section class="admin-summary mb-4"><dl class="row mb-0"><dt class="col-sm-3">Candidate</dt><dd class="col-sm-9"><a href="{% url 'adminpanel:user_detail' user_id=evaluation.answer.user_id %}">{{ evaluation.answer.user.username }}</a></dd><dt class="col-sm-3">Interview</dt><dd class="col-sm-9"><a href="{% url 'adminpanel:interview_detail' interview_id=evaluation.answer.interview_question.interview_id %}">Interview #{{ evaluation.answer.interview_question.interview_id }}</a></dd><dt class="col-sm-3">Question</dt><dd class="col-sm-9">{{ evaluation.answer.interview_question.question.question_text }}</dd><dt class="col-sm-3">Candidate answer</dt><dd class="col-sm-9"><div class="pre-wrap">{{ evaluation.answer.answer_text }}</div></dd><dt class="col-sm-3">Scores</dt><dd class="col-sm-9">Relevance {{ evaluation.relevance_score|floatformat:1 }}/10 · Clarity {{ evaluation.clarity_score|floatformat:1 }}/10 · Completeness {{ evaluation.completeness_score|floatformat:1 }}/10 · Communication {{ evaluation.communication_score|floatformat:1 }}/10 · Overall {{ evaluation.overall_score|floatformat:1 }}/10</dd><dt class="col-sm-3">Created</dt><dd class="col-sm-9">{{ evaluation.created_at|date:'M j, Y H:i' }}</dd></dl>
+    <div class="row g-4 mt-2"><div class="col-md-4"><h2 class="h6">Strengths</h2>{% if evaluation.strengths %}<ul>{% for item in evaluation.strengths %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None recorded.</p>{% endif %}</div><div class="col-md-4"><h2 class="h6">Weaknesses</h2>{% if evaluation.weaknesses %}<ul>{% for item in evaluation.weaknesses %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None recorded.</p>{% endif %}</div><div class="col-md-4"><h2 class="h6">Suggestions</h2>{% if evaluation.suggestions %}<ul>{% for item in evaluation.suggestions %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None recorded.</p>{% endif %}</div></div>
+    <h2 class="h6 mt-3">Improved answer</h2><div class="pre-wrap">{{ evaluation.improved_answer }}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Interview History | AI Mock Interview Chatbot{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div><p class="eyebrow mb-2">YOUR PRACTICE</p><h1 class="h2 mb-0">Interview History</h1></div>
+        {% if attempt_count < attempt_limit %}<a class="btn btn-primary" href="{% url 'interview_setup' %}">Start Interview</a>{% else %}<button class="btn btn-primary" type="button" disabled>Attempts used</button>{% endif %}
+    </div>
+    {% if interviews %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th scope="col">Date</th><th scope="col">Attempt</th><th scope="col">Job Role</th><th scope="col">Interview Type / Mode</th><th scope="col">Asked Score</th><th scope="col">Coding Score</th><th scope="col">Overall Score</th><th scope="col">Pass / Fail</th><th scope="col">Duration / Status</th><th scope="col">Action</th></tr></thead>
+                <tbody>
+                    {% for interview in interviews %}
+                        <tr>
+                            <td>{{ interview.created_at|date:'M j, Y' }}</td>
+                            <td>{{ interview.attempt_number|default:'-' }}</td>
+                            <td>{{ interview.get_job_role_display }}</td>
+                            <td>{{ interview.get_interview_type_display }}<br><span class="small text-secondary">{{ interview.get_assessment_mode_display }}</span></td>
+                            <td>{% if interview.result_score != None %}{{ interview.result_score|floatformat:2|add:'0' }} / 10{% else %}Not available{% endif %}</td>
+                            <td>{% if interview.coding_score != None %}{{ interview.coding_score|floatformat:2 }}%{% else %}-{% endif %}</td>
+                            <td>{% if interview.overall_score != None %}{{ interview.overall_score|floatformat:2 }}%{% else %}Not available{% endif %}</td>
+                            <td>{{ interview.get_result_status_display|default:'-' }}</td>
+                            <td>{{ interview.time_limit_minutes }} min{% if interview.time_taken_seconds != None %} · {{ interview.time_taken_seconds }} sec{% endif %}<br><span class="small text-secondary">{% if interview.auto_submitted %}Automatically submitted{% elif interview.status == 'COMPLETED' %}Submitted on time{% else %}In progress{% endif %}</span></td>
+                            <td>{% if interview.status == 'COMPLETED' %}<a href="{% url 'interview_result' interview_id=interview.pk %}">View result</a>{% else %}<a href="{% url 'interview_detail' interview_id=interview.pk %}">Continue</a>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary">No interviews completed yet.</p>
+        <a href="{% url 'interview_setup' %}">Start your first interview</a>
+    {% endif %}
+</main>
+{% endblock %}

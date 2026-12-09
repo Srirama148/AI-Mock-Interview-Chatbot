@@ -1,0 +1,208 @@
+.admin-body {
+    min-height: 100vh;
+    background: #f3f6f5;
+    font-family: Arial, sans-serif;
+}
+
+.admin-topbar {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: #fff;
+    border-bottom: 1px solid #dce5df;
+}
+
+.admin-topbar .navbar-brand span {
+    color: #53655d;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.admin-shell {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: calc(100vh - 64px);
+}
+
+.admin-sidebar {
+    padding: 1.5rem 1rem;
+    background: #20312c;
+}
+
+.admin-sidebar a {
+    display: block;
+    padding: 0.65rem 0.75rem;
+    color: #eef4f0;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar a:focus-visible {
+    background: #36584b;
+}
+
+.admin-sidebar hr {
+    border-color: #73867e;
+}
+
+.admin-nav-label {
+    margin: 0.25rem 0 0.65rem 0.75rem;
+    color: #b6c6bd;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.admin-main {
+    min-width: 0;
+    padding: 2rem clamp(1rem, 3vw, 2.5rem);
+}
+
+.admin-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.admin-stat,
+.admin-summary,
+.admin-chart-panel,
+.admin-table-wrap,
+.admin-form {
+    border: 1px solid #dce5df;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.admin-stat {
+    display: flex;
+    min-height: 130px;
+    height: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+}
+
+.admin-stat > span {
+    color: #53655d;
+    font-size: 0.875rem;
+}
+
+.admin-stat strong {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.8rem;
+    line-height: 1.2;
+}
+
+.admin-stat a,
+.admin-stat .small {
+    margin-top: auto;
+    font-size: 0.8rem;
+}
+
+.admin-summary,
+.admin-chart-panel {
+    padding: 1.25rem;
+}
+
+.admin-score {
+    color: #24745a;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.admin-score span {
+    color: #53655d;
+    font-size: 1rem;
+    font-weight: 400;
+}
+
+.admin-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.admin-filter .form-control {
+    flex: 1 1 250px;
+}
+
+.admin-filter .form-select {
+    flex: 0 1 180px;
+}
+
+.admin-question-filter .form-select {
+    flex: 1 1 150px;
+}
+
+.admin-table-wrap {
+    overflow: hidden;
+}
+
+.admin-table-wrap table {
+    min-width: 900px;
+}
+
+.admin-question-text {
+    min-width: 240px;
+    max-width: 420px;
+}
+
+.admin-chart-panel {
+    height: 100%;
+}
+
+.admin-chart {
+    position: relative;
+    height: 260px;
+}
+
+.admin-chart-wide {
+    height: 320px;
+}
+
+.admin-form {
+    max-width: 720px;
+    padding: 1.5rem;
+}
+
+.pre-wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+    .admin-topbar {
+        padding-inline: 1rem;
+    }
+
+    .admin-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-sidebar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        padding: 0.6rem;
+    }
+
+    .admin-nav-label,
+    .admin-sidebar hr {
+        display: none;
+    }
+
+    .admin-sidebar a {
+        padding: 0.55rem 0.65rem;
+        font-size: 0.875rem;
+    }
+
+    .admin-main {
+        padding: 1.25rem 1rem;
+    }
+}

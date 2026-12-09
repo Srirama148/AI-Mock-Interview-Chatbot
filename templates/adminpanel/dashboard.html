@@ -1,0 +1,24 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}Admin Dashboard | AI Mock Interview Chatbot{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading"><div><p class="eyebrow mb-2">OVERVIEW</p><h1 class="h2 mb-1">Admin Dashboard</h1><p class="text-secondary mb-0">Current platform totals from saved records.</p></div></div>
+<section class="row g-3" aria-label="Platform statistics">
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Registered users</span><strong>{{ total_users }}</strong><a href="{% url 'adminpanel:users' %}">Manage users</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Total interviews</span><strong>{{ total_interviews }}</strong><a href="{% url 'adminpanel:interviews' %}">Browse interviews</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Completed interviews</span><strong>{{ completed_interviews }}</strong><a href="{% url 'adminpanel:analytics' %}">View analytics</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>In-progress interviews</span><strong>{{ in_progress_interviews }}</strong><a href="{% url 'adminpanel:interviews' %}?status=IN_PROGRESS">Review in progress</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Total questions</span><strong>{{ total_questions }}</strong><a href="{% url 'adminpanel:questions' %}">Manage question bank</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Active questions</span><strong>{{ active_questions }}</strong><a href="{% url 'adminpanel:questions' %}?active=active">View active questions</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Submitted answers</span><strong>{{ total_answers }}</strong><span class="small text-secondary">Saved candidate answers</span></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Evaluations</span><strong>{{ total_evaluations }}</strong><a href="{% url 'adminpanel:evaluations' %}">Monitor evaluations</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Failed interviews</span><strong>{{ failed_interviews }}</strong><a href="{% url 'adminpanel:interviews' %}">Review outcomes</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Temporarily locked accounts</span><strong>{{ locked_accounts }}</strong><a href="{% url 'adminpanel:users' %}">Review accounts</a></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat"><span>Coding submissions</span><strong>{{ coding_submissions }}</strong><a href="{% url 'adminpanel:coding_submissions' %}">Review submissions</a></div></div>
+</section>
+<section class="admin-summary mt-4" aria-label="Average score">
+    <h2 class="h5 mb-2">Average overall evaluation score</h2>
+    {% if average_score != None %}<p class="admin-score mb-0">{{ average_score|floatformat:1 }} <span>/ 10</span></p>{% else %}<p class="text-secondary mb-0">No evaluations have been recorded yet.</p>{% endif %}
+</section>
+{% endblock %}

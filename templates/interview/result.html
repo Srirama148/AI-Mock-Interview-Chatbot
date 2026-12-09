@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Interview Result | AI Mock Interview Chatbot{% endblock %}
+
+{% block content %}
+<main class="container py-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div><p class="eyebrow mb-2">INTERVIEW {{ interview.pk }}</p><h1 class="h2 mb-0">Interview Result</h1></div>
+        <a class="btn btn-outline-primary" href="{% url 'interview_history' %}">Interview History</a>
+    </div>
+
+    <section class="border rounded bg-white p-3 p-md-4 mb-4" aria-labelledby="interview-details-title">
+        <h2 id="interview-details-title" class="h5 mb-3">Interview details</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4 col-lg-3">Job Role</dt><dd class="col-sm-8 col-lg-3">{{ interview.get_job_role_display }}</dd>
+            <dt class="col-sm-4 col-lg-3">Domain</dt><dd class="col-sm-8 col-lg-3">{{ interview.get_domain_display }}</dd>
+            <dt class="col-sm-4 col-lg-3">Difficulty</dt><dd class="col-sm-8 col-lg-3">{{ interview.get_difficulty_display }}</dd>
+            <dt class="col-sm-4 col-lg-3">Interview Type</dt><dd class="col-sm-8 col-lg-3">{{ interview.get_interview_type_display }}</dd>
+            <dt class="col-sm-4 col-lg-3">Interview Mode</dt><dd class="col-sm-8 col-lg-3">{{ interview.get_assessment_mode_display }}</dd>
+            <dt class="col-sm-4 col-lg-3">Time Limit</dt><dd class="col-sm-8 col-lg-3">{{ interview.time_limit_minutes }} minutes</dd>
+            <dt class="col-sm-4 col-lg-3">Time Taken</dt><dd class="col-sm-8 col-lg-3">{% if interview.time_taken_seconds != None %}{{ interview.time_taken_seconds }} seconds{% else %}Not available{% endif %}</dd>
+            <dt class="col-sm-4 col-lg-3">Number of Questions</dt><dd class="col-sm-8 col-lg-3">{{ interview.number_of_questions }}</dd>
+            <dt class="col-sm-4 col-lg-3">Date</dt><dd class="col-sm-8 col-lg-3">{{ interview.completed_at|default:interview.created_at|date:'M j, Y' }}</dd>
+            <dt class="col-sm-4 col-lg-3">Status</dt><dd class="col-sm-8 col-lg-3">{{ interview.get_status_display }}</dd>
+        </dl>
+    </section>
+
+    {% if not is_complete %}
+        <div class="alert alert-info" role="status">
+            <h2 class="h5">This interview is not complete yet</h2>
+            <p class="mb-3">A final score is available after all interview questions have been answered and evaluated.</p>
+            <a class="btn btn-primary" href="{% url 'interview_detail' interview_id=interview.pk %}">Continue interview</a>
+        </div>
+    {% else %}
+        {% if score_summary.missing_evaluations %}<div class="alert alert-warning" role="status">Some answers have not yet been evaluated. Scores below use only saved evaluations.</div>{% endif %}
+        <section class="row g-4 mb-4" aria-label="Interview scores">
+            <div class="col-lg-5">
+                <div class="border rounded bg-white p-4 h-100">
+                    <p class="text-secondary mb-1">Overall Score</p>
+                    {% if interview.overall_score != None %}<div class="display-6 fw-semibold">{{ interview.overall_score|floatformat:2 }}%</div>
+                        <p class="h5 mb-0">Status: {{ interview.get_result_status_display|upper }}</p>
+                    {% elif score_summary.overall_score != None %}<div class="display-6 fw-semibold">{{ score_summary.overall_percentage }}%</div>
+                    {% else %}<p class="h5 mb-0">No evaluations available</p>{% endif %}
+                    <p class="small text-secondary mt-2 mb-0">Average across {{ score_summary.evaluated_count }} evaluated answer{{ score_summary.evaluated_count|pluralize }}.</p>
+                    <p class="small text-secondary mt-2 mb-0">Passing requirement: 85%.</p>
+                    {% if interview.assessment_mode == 'BOTH' %}<p class="small text-secondary mt-2 mb-0">Combined score weighting: Asked Questions 60%, Coding Assessment 40%.</p>{% endif %}
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="border rounded bg-white p-3 p-md-4 h-100">
+                    <h2 class="h5 mb-3">Score Breakdown</h2>
+                    <div class="row g-3">
+                        <div class="col-6"><span class="text-secondary">Asked Question Score</span><div class="h4 mb-0">{% if asked_question_percentage != None %}{{ asked_question_percentage|floatformat:2 }}%{% else %}Not available{% endif %}</div></div>
+                        {% if interview.assessment_mode != 'ASKED_ONLY' %}<div class="col-6"><span class="text-secondary">Coding Assessment Score</span>{% if coding_score != None %}<div class="h4 mb-0">{{ coding_score|floatformat:2 }}%</div>{% else %}<div class="h4 mb-0">Not available</div><p class="small text-secondary">No executed test results are available.</p>{% endif %}</div>{% endif %}
+                        <div class="col-6"><span class="text-secondary">Relevance</span><div class="h4 mb-0">{% if score_summary.relevance_score != None %}{{ score_summary.relevance_score|floatformat:1 }}/10{% else %}Not available{% endif %}</div></div>
+                        <div class="col-6"><span class="text-secondary">Clarity</span><div class="h4 mb-0">{% if score_summary.clarity_score != None %}{{ score_summary.clarity_score|floatformat:1 }}/10{% else %}Not available{% endif %}</div></div>
+                        <div class="col-6"><span class="text-secondary">Completeness</span><div class="h4 mb-0">{% if score_summary.completeness_score != None %}{{ score_summary.completeness_score|floatformat:1 }}/10{% else %}Not available{% endif %}</div></div>
+                        <div class="col-6"><span class="text-secondary">Communication</span><div class="h4 mb-0">{% if score_summary.communication_score != None %}{{ score_summary.communication_score|floatformat:1 }}/10{% else %}Not available{% endif %}</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% if interview.result_status == 'FAILED' %}<div class="alert alert-info" role="status"><p class="mb-1">Your overall score is below the required 85% passing score.</p>{% if interview.attempt_number < attempt_limit %}<p class="mb-0">One more interview opportunity is available according to your current attempt cycle.</p>{% else %}<p class="mb-0">All 3 interview attempts have been used. Your account is temporarily locked for 24 hours.</p>{% endif %}</div>
+        {% elif interview.result_status == 'PASSED' %}<div class="alert alert-success" role="status">Congratulations. You have achieved the minimum passing score of 85%.</div>{% endif %}
+
+        <section class="border rounded bg-white p-3 p-md-4 mb-4" aria-labelledby="feedback-summary-title">
+            <h2 id="feedback-summary-title" class="h5 mb-3">AI Feedback Summary</h2>
+            <p><strong>Overall Performance:</strong> {% if score_summary.overall_score != None %}Across {{ score_summary.evaluated_count }} evaluated answer{{ score_summary.evaluated_count|pluralize }}, your average overall score was {{ score_summary.overall_score|floatformat:1 }}/10.{% else %}There are no saved evaluations to summarize yet.{% endif %}</p>
+            <div class="row g-4">
+                <div class="col-md-4"><h3 class="h6">Strong Areas</h3>{% if feedback.strengths %}<ul>{% for item in feedback.strengths %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">No strengths were recorded.</p>{% endif %}</div>
+                <div class="col-md-4"><h3 class="h6">Areas to Improve</h3>{% if feedback.weaknesses %}<ul>{% for item in feedback.weaknesses %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">No improvement areas were recorded.</p>{% endif %}</div>
+                <div class="col-md-4"><h3 class="h6">Recommended Actions</h3>{% if feedback.suggestions %}<ul>{% for item in feedback.suggestions %}<li>{{ item }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">No recommendations were recorded.</p>{% endif %}</div>
+            </div>
+        </section>
+
+        <section class="border rounded bg-white p-3 p-md-4 mb-4" aria-labelledby="category-chart-title">
+            <h2 id="category-chart-title" class="h5 mb-3">Category Score Visualization</h2>
+            <div style="height: 300px"><canvas id="result-category-chart" aria-label="Interview category scores" role="img"></canvas></div>
+        </section>
+        {{ category_chart_data|json_script:'result-category-chart-data' }}
+
+        <section aria-labelledby="question-results-title">
+            <h2 id="question-results-title" class="h4 mb-3">Question-by-Question Results</h2>
+            {% for item in result_items %}
+                <article class="border rounded bg-white p-3 p-md-4 mb-3">
+                    <p class="text-secondary mb-2">Question {{ item.assignment.question_order }}</p>
+                    <h3 class="h5">{{ item.assignment.question.question_text }}</h3>
+                    {% if item.answer %}
+                        <h4 class="h6 mt-4">Candidate Answer</h4><p style="white-space: pre-wrap">{{ item.answer.answer_text }}</p>
+                    {% else %}<p class="text-secondary">No answer was saved for this question.</p>{% endif %}
+                    {% if item.evaluation %}
+                        <h4 class="h6 mt-4">AI Evaluation</h4>
+                        <dl class="row">
+                            <dt class="col-sm-6">Relevance</dt><dd class="col-sm-6">{{ item.evaluation.relevance_score|floatformat:1 }}/10</dd>
+                            <dt class="col-sm-6">Clarity</dt><dd class="col-sm-6">{{ item.evaluation.clarity_score|floatformat:1 }}/10</dd>
+                            <dt class="col-sm-6">Completeness</dt><dd class="col-sm-6">{{ item.evaluation.completeness_score|floatformat:1 }}/10</dd>
+                            <dt class="col-sm-6">Communication</dt><dd class="col-sm-6">{{ item.evaluation.communication_score|floatformat:1 }}/10</dd>
+                            <dt class="col-sm-6 fw-semibold">Overall</dt><dd class="col-sm-6 fw-semibold">{{ item.evaluation.overall_score|floatformat:1 }}/10</dd>
+                        </dl>
+                        <div class="row g-4">
+                            <div class="col-md-4"><h4 class="h6">Strengths</h4>{% if item.evaluation.strengths %}<ul>{% for text in item.evaluation.strengths %}<li>{{ text }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None recorded.</p>{% endif %}</div>
+                            <div class="col-md-4"><h4 class="h6">Weaknesses</h4>{% if item.evaluation.weaknesses %}<ul>{% for text in item.evaluation.weaknesses %}<li>{{ text }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None recorded.</p>{% endif %}</div>
+                            <div class="col-md-4"><h4 class="h6">Suggestions</h4>{% if item.evaluation.suggestions %}<ul>{% for text in item.evaluation.suggestions %}<li>{{ text }}</li>{% endfor %}</ul>{% else %}<p class="text-secondary">None recorded.</p>{% endif %}</div>
+                        </div>
+                        <h4 class="h6 mt-3">Improved Answer</h4><p class="mb-0" style="white-space: pre-wrap">{{ item.evaluation.improved_answer }}</p>
+                    {% else %}<div class="alert alert-warning mb-0">This answer has not yet been evaluated.</div>{% endif %}
+                </article>
+            {% endfor %}
+        </section>
+    {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+{% if is_complete %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/interview_charts.js' %}" defer></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block title %}{% if question %}Edit question{% else %}Add question{% endif %} | Admin{% endblock %}
+
+{% block content %}
+<p class="eyebrow mb-2">QUESTION BANK</p><h1 class="h2 mb-4">{% if question %}Edit question{% else %}Add question{% endif %}</h1>
+<form method="post" action="{% if question %}{% url 'adminpanel:question_edit' question_id=question.pk %}{% else %}{% url 'adminpanel:question_add' %}{% endif %}" class="admin-form">{% csrf_token %}
+    {% for field in form %}<div class="mb-3">{% if field.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>{% else %}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+    <button class="btn btn-primary" type="submit">Save question</button> <a class="btn btn-outline-secondary" href="{% url 'adminpanel:questions' %}">Cancel</a>
+</form>
+{% endblock %}

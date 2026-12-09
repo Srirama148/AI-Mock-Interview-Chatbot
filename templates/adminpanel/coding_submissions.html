@@ -1,0 +1,8 @@
+{% extends 'adminpanel/base.html' %}
+{% block title %}Coding Submissions | Administration{% endblock %}
+{% block content %}
+<p class="eyebrow mb-2">ASSESSMENT MONITORING</p><h1 class="h2 mb-4">Coding Submissions</h1>
+{% if page_obj.object_list %}<div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Candidate</th><th>Interview</th><th>Question</th><th>Language</th><th>Tests</th><th>Score</th><th>Execution</th><th>Submitted</th></tr></thead><tbody>
+{% for item in page_obj %}<tr><td>{{ item.user.get_username }}</td><td>#{{ item.interview_id }}</td><td>{{ item.coding_question.title }}</td><td>{{ item.programming_language }}</td><td>{{ item.tests_passed }} / {{ item.tests_total }}</td><td>{{ item.coding_score|default:'Not available' }}</td><td>{{ item.get_execution_status_display }}</td><td>{{ item.submitted_at|date:'M j, Y H:i' }}</td><td><details><summary>View submitted code</summary><pre class="mt-2"><code>{{ item.source_code }}</code></pre></details></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="text-secondary">No coding submissions have been recorded.</p>{% endif %}
+{% endblock %}

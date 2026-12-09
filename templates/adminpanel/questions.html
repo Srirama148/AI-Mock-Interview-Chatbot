@@ -1,0 +1,28 @@
+{% extends 'adminpanel/base.html' %}
+{% load static %}
+
+{% block title %}Questions | Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading"><div><p class="eyebrow mb-2">QUESTION BANK</p><h1 class="h2 mb-0">Questions</h1></div><a class="btn btn-primary" href="{% url 'adminpanel:question_add' %}">Add question</a></div>
+<section class="row g-3 mb-4"><div class="col-sm-4"><div class="admin-stat"><span>Total</span><strong>{{ question_stats.total }}</strong></div></div><div class="col-sm-4"><div class="admin-stat"><span>Active</span><strong>{{ question_stats.active }}</strong></div></div><div class="col-sm-4"><div class="admin-stat"><span>Inactive</span><strong>{{ question_stats.inactive }}</strong></div></div></section>
+<form method="get" class="admin-filter admin-question-filter mb-3">
+    <input class="form-control" name="q" value="{{ search_query }}" placeholder="Search question text" aria-label="Search question text">
+    <select class="form-select" name="category" aria-label="Filter by category"><option value="">All categories</option>{% for value,label in category_choices %}<option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select class="form-select" name="domain" aria-label="Filter by domain"><option value="">All domains</option>{% for value,label in domain_choices %}<option value="{{ value }}" {% if filters.domain == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select class="form-select" name="difficulty" aria-label="Filter by difficulty"><option value="">All difficulties</option>{% for value,label in difficulty_choices %}<option value="{{ value }}" {% if filters.difficulty == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select class="form-select" name="job_role" aria-label="Filter by job role"><option value="">All roles</option>{% for value,label in job_role_choices %}<option value="{{ value }}" {% if filters.job_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select class="form-select" name="active" aria-label="Filter by active status"><option value="">All statuses</option><option value="active" {% if active_filter == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if active_filter == 'inactive' %}selected{% endif %}>Inactive</option></select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+<div class="table-responsive admin-table-wrap"><table class="table table-hover align-middle mb-0"><thead><tr><th>ID</th><th>Question</th><th>Category</th><th>Domain</th><th>Difficulty</th><th>Job role</th><th>Status</th><th>Source</th><th>Actions</th></tr></thead><tbody>
+{% for question in page_obj %}<tr><td>{{ question.pk }}</td><td class="admin-question-text">{{ question.question_text }}</td><td>{{ question.get_category_display }}</td><td>{{ question.get_domain_display }}</td><td>{{ question.get_difficulty_display }}</td><td>{{ question.get_job_role_display }}</td><td>{% if question.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td><td>{{ question.get_source_display }}</td><td><div class="d-flex gap-2"><a href="{% url 'adminpanel:question_edit' question_id=question.pk %}">Edit</a><form method="post" action="{% url 'adminpanel:toggle_question_active' question_id=question.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link p-0" type="submit">{% if question.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></div></td></tr>{% empty %}<tr><td colspan="9" class="text-secondary py-4">No matching questions.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include 'adminpanel/pagination.html' %}
+{{ question_category_data|json_script:'question-category-chart-data' }}
+{{ question_difficulty_data|json_script:'question-difficulty-chart-data' }}
+{{ question_domain_data|json_script:'question-domain-chart-data' }}
+<section class="row g-3 mt-4" aria-label="Question bank breakdowns"><div class="col-lg-4"><div class="admin-chart-panel"><h2 class="h6">Questions by category</h2><div class="admin-chart"><canvas id="question-category-chart" role="img" aria-label="Questions by category"></canvas></div></div></div><div class="col-lg-4"><div class="admin-chart-panel"><h2 class="h6">Questions by difficulty</h2><div class="admin-chart"><canvas id="question-difficulty-chart" role="img" aria-label="Questions by difficulty"></canvas></div></div></div><div class="col-lg-4"><div class="admin-chart-panel"><h2 class="h6">Questions by domain</h2><div class="admin-chart"><canvas id="question-domain-chart" role="img" aria-label="Questions by domain"></canvas></div></div></div></section>
+{% endblock %}
+
+{% block extra_js %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script src="{% static 'js/adminpanel_charts.js' %}" defer></script>{% endblock %}
