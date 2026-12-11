@@ -267,32 +267,91 @@ def select_questions(interview, excluded_question_ids=None):
 	return selected
 
 
+
 @transaction.atomic
 def assign_questions_to_interview(interview):
-	"""Assign questions once and preserve their order if the service is called again."""
-	locked_interview = type(interview).objects.select_for_update().get(pk=interview.pk)
-	existing = list(
-		InterviewQuestion.objects.filter(interview=locked_interview)
-		.select_related('question')
-		.order_by('question_order')
-	)
-	if existing:
-		return existing
+    """Assign bank questions first, then generate AI questions if needed."""
+    locked_interview = type(interview).objects.select_for_update().get(
+        pk=interview.pk
+    )
 
-	questions = select_questions(locked_interview)
-	InterviewQuestion.objects.bulk_create([
-		InterviewQuestion(
-			interview=locked_interview,
-			question=question,
-			question_order=order,
-		)
-		for order, question in enumerate(questions, start=1)
-	])
-	return list(
-		InterviewQuestion.objects.filter(interview=locked_interview)
-		.select_related('question')
-		.order_by('question_order')
-	)
+    existing = list(
+        InterviewQuestion.objects.filter(interview=locked_interview)
+        .select_related('question')
+        .order_by('question_order')
+    )
+    if existing:
+        return existing
+
+    questions = select_questions(locked_interview)
+
+    # Assessment-only interviews do not use interview questions.
+    if locked_interview.assessment_mode == Interview.AssessmentMode.ASSESSMENT_ONLY:
+        return []
+
+    categories = categories_for_interview(locked_interview)
+    previous_questions = [q.question_text for q in questions]
+
+    # Generate AI questions to fill any remaining slots.
+    while len(questions) < locked_interview.number_of_questions:
+        generated = None
+
+        for category in categories:
+            generated = generate_interview_question(
+                job_role=locked_interview.job_role,
+                domain=locked_interview.domain,
+                difficulty=locked_interview.difficulty,
+                interview_type=locked_interview.interview_type,
+                previous_questions=previous_questions,
+                expected_category=category,
+            )
+            if generated:
+                break
+
+        if not generated:
+            logger.warning(
+                "AI question generation returned no question for interview %s",
+                locked_interview.pk,
+            )
+            break
+
+        job_role = (
+            locked_interview.job_role
+            if locked_interview.job_role in Question.JobRole.values
+            else Question.JobRole.GENERAL
+        )
+
+        try:
+            question = Question.objects.create(
+                question_text=generated['question'],
+                category=generated['category'],
+                domain=generated['domain'],
+                difficulty=generated['difficulty'],
+                job_role=job_role,
+                source=Question.Source.AI_GENERATED,
+                is_active=True,
+            )
+        except Exception:
+            logger.exception("Could not save an AI-generated question.")
+            break
+
+        questions.append(question)
+        previous_questions.append(question.question_text)
+
+    InterviewQuestion.objects.bulk_create([
+        InterviewQuestion(
+            interview=locked_interview,
+            question=question,
+            question_order=order,
+        )
+        for order, question in enumerate(questions, start=1)
+    ])
+
+    return list(
+        InterviewQuestion.objects.filter(interview=locked_interview)
+        .select_related('question')
+        .order_by('question_order')
+    )
 
 
 def generate_question_for_assignment(assignment_id):
